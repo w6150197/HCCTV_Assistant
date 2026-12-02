@@ -22,6 +22,6 @@ Served with GitHub Pages from the identical copy in `/docs`:
 - `BUILD_IT_YOURSELF_GUIDE.md` — how it was built, step by step.
 - `WHAT_TO_FEED_IT.md` — what information to add next to make it more functional.
 
-Colors: Houston City College navy + eagle gold.
+Colors: Houston City College royal blue + eagle gold.
 Note: steps are general troubleshooting suggestions, not yet verified
 HCCTV procedures — engineer verification is the next step.
