@@ -130,3 +130,8 @@ git push
 
 - This app was generated with Abacus AI Agent. The live/managed version uses an internal versioning and deploy pipeline; this GitHub copy is a standalone source snapshot you fully own.
 - To build installable apps (Android APK/AAB or iOS TestFlight), use the Deploy options in the Abacus App pane, or build locally with Expo/EAS using your own Expo account.
+---
+
+## Mobile Web App (new, Dec 2026)
+
+A no-install version of this assistant lives in [`mobile-web-app/`](mobile-web-app/) — a single HTML file that runs in any phone browser (nothing needs to be installed on HCC computers), with a step-by-step checklist, verified manufacturer manual pages, and an engineer escalation summary. Live demo via GitHub Pages: **https://w6150197.github.io/HCCTV_Assistant/**

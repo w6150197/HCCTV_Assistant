@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#002855">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HCCTV Help">
+<title>HCCTV Troubleshooting Assistant</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f4f6f8;color:#14202b}
+  header{background:#002855;color:#fff;padding:16px;border-bottom:6px solid #ffb81c} header h1{font-size:20px;margin:0 0 4px} header p{margin:0;font-size:13px;opacity:.9}
+  main{max-width:640px;margin:0 auto;padding:14px}
+  label{font-weight:600;font-size:14px;display:block;margin:14px 0 6px}
+  textarea,select{width:100%;font-size:16px;padding:12px;border:1px solid #b9c4cd;border-radius:10px;background:#fff}
+  button{width:100%;font-size:17px;font-weight:700;padding:14px;border:0;border-radius:10px;background:#ffb81c;color:#002855;margin-top:14px}
+  button.secondary{background:#e8edf1;color:#002855}
+  .card{background:#fff;border:1px solid #dde3e8;border-radius:12px;padding:14px;margin-top:14px}
+  .card h2{font-size:17px;margin:0 0 8px;color:#002855} .muted{color:#5a6a76;font-size:13px}
+  .step{display:flex;gap:10px;padding:10px 0;border-top:1px solid #eef1f3} .step input{width:22px;height:22px;flex:none}
+  .ref{font-size:13px;background:#fff8e6;border-left:4px solid #ffb81c;border-radius:8px;padding:9px;margin-top:8px}
+  .examples button{width:auto;font-size:13px;font-weight:600;padding:8px 10px;margin:4px 4px 0 0;background:#fff3d6;color:#002855;border:1px solid #ffb81c}
+  pre{white-space:pre-wrap;font-size:13px;background:#f7f9fa;padding:10px;border-radius:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>HCCTV Troubleshooting Assistant</h1>
+  <p>Ask here first — before escalating to an engineer. Works offline once loaded.</p>
+</header>
+<main>
+  <label for="q">What is not working?</label>
+  <textarea id="q" rows="2" placeholder="Example: My Sony camera won't focus"></textarea>
+
+  <label for="equip">Equipment</label>
+  <select id="equip">
+    <option value="auto">Auto-detect from my question</option>
+    <option value="sony_a7iii">Sony Alpha 7 III (ILCE-7M3)</option>
+    <option value="panasonic_ue150">Panasonic AW-UE150AKP PTZ</option>
+    <option value="microphone">Microphone</option>
+    <option value="monitor">Video Monitor</option>
+  </select>
+
+  <button id="ask">Get troubleshooting steps</button>
+
+  <div class="examples">
+    <p class="muted" style="margin:12px 0 2px">Try an example:</p>
+    <button data-ex="My microphone has no sound">Mic has no sound</button>
+    <button data-ex="My Sony camera is blurry and won't focus">Sony is blurry</button>
+    <button data-ex="The Panasonic PTZ won't respond to the remote control">PTZ remote not working</button>
+    <button data-ex="My camera will not record">Camera won't record</button>
+    <button data-ex="Premiere Pro playback is lagging">Premiere is lagging</button>
+    <button data-ex="The PTZ camera is offline, no network connection">Camera is offline</button>
+  </div>
+
+  <div id="out"></div>
+</main>
+
+<script>
+/* ============================================================
+   EDIT HERE — HCCTV KNOWLEDGE BASE
+   This is the part YOU maintain, Annette. To add a problem:
+   copy a block, change the keywords and steps. Nothing else
+   in the file needs to change.
+   Manual references: only add a page you have actually seen
+   in the manufacturer manual. Never guess a page number.
+   ============================================================ */
+const KNOWLEDGE = {
+  audio: {
+    problem: "No audio from microphone",
+    keywords: ["audio","sound","mic","microphone","hear","volume","levels"],
+    steps: [
+      "Check whether the microphone is muted.",
+      "Confirm the correct audio input is selected.",
+      "Check the audio cable connection.",
+      "Look at the audio level meters."
+    ],
+    manualRefs: {
+      sony_a7iii: [{page: 242, note: "Audio Rec Level — you can adjust the audio recording level while checking the level meter."}]
+    }
+  },
+  video: {
+    problem: "No video on camera monitor",
+    keywords: ["video","picture","monitor","screen","hdmi","sdi","signal","black","image","display"],
+    steps: [
+      "Confirm the camera and monitor are powered on.",
+      "Check the HDMI or SDI cable.",
+      "Verify the correct monitor input.",
+      "Ask a technician to inspect the video signal."
+    ],
+    manualRefs: {}
+  },
+  focus: {
+    problem: "Camera footage is blurry",
+    keywords: ["focus","blurry","blur","sharp","autofocus","out of focus"],
+    steps: [
+      "Check whether autofocus is enabled.",
+      "Inspect the lens for visible smudges.",
+      "Confirm the subject is within focusing range.",
+      "Check focus settings with the camera operator."
+    ],
+    manualRefs: {}
+  },
+  recording: {
+    problem: "Camera will not record",
+    keywords: ["record","recording","memory card","storage","card is full","stopped recording"],
+    steps: [
+      "Check whether recording media is installed.",
+      "Verify available storage space.",
+      "Look for camera error messages.",
+      "Confirm recording settings."
+    ],
+    manualRefs: {
+      sony_a7iii: [{page: 657, note: "Notes on continuous movie recording — recordable time varies with settings and power use."}]
+    }
+  },
+  ptz_remote: {
+    problem: "Panasonic PTZ not responding to remote / pan-tilt",
+    keywords: ["remote","ptz","pan","tilt","zoom","wireless control","controller"],
+    steps: [
+      "Point the wireless remote directly at the camera unit and try again.",
+      "Check Wireless Control is set to Enable in the camera menu.",
+      "Check the remote control ID (CAM1 to CAM4) matches the camera.",
+      "If pan/tilt still will not move, check whether CSP (Cyclic Synchronous Position) control is On — normal pan/tilt/zoom/focus control does not work in that mode."
+    ],
+    manualRefs: {
+      panasonic_ue150: [
+        {page: 14, note: "Wireless remote control (AW-RM50AG) — points to check before using the remote, and point it at the unit."},
+        {page: 65, note: "Wireless Control [Enable, Disable] and remote control ID CAM1 to CAM4."},
+        {page: 148, note: "CSP Control — when On, normal Pan/Tilt/Zoom/Focus control is not possible."}
+      ]
+    }
+  },
+  premiere: {
+    problem: "Adobe Premiere Pro playback or export problem",
+    keywords: ["premiere", "playback", "export", "timeline", "lagging", "lag", "render", "crash"],
+    steps: [
+      "Save your project first, then check playback resolution is set to 1/2 or 1/4 for smooth preview.",
+      "Close other programs that are using the computer's memory.",
+      "Check the media files are still in the same folder they were imported from (no missing-media warning).",
+      "If export fails, try exporting a short test section first to see if the problem is the whole project or one clip."
+    ],
+    manualRefs: {}
+  },
+  network: {
+    problem: "Network or connection problem",
+    keywords: ["network", "wifi", "ethernet", "offline", "connection", "internet", "ip", "no connection", "not connected"],
+    steps: [
+      "Check the network cable is firmly plugged in at both ends, or that Wi-Fi is on and connected to the right network.",
+      "Check the switch or router has power and its lights are on.",
+      "Check the camera and the control computer are on the same network — if you are not sure, ask an engineer rather than changing IP settings.",
+      "Try the connection once more, then escalate with the equipment name and what you already checked."
+    ],
+    manualRefs: {}
+  }
+};
+
+const EQUIPMENT_WORDS = {
+  sony_a7iii: ["sony","a7","ilce","alpha"],
+  panasonic_ue150: ["panasonic","ue150","ptz"],
+  microphone: ["microphone","mic"],
+  monitor: ["monitor","screen","display"]
+};
+const EQUIPMENT_LABELS = {sony_a7iii:"Sony Alpha 7 III (ILCE-7M3)", panasonic_ue150:"Panasonic AW-UE150AKP", microphone:"Microphone", monitor:"Video Monitor", "":"Not identified"};
+const DOMAIN_WORDS = ["audio","sound","mic","microphone","video","monitor","screen","hdmi","sdi","focus","blurry","record","recording","camera","remote","panasonic","sony","ptz","card","storage","signal","picture","pan","tilt","zoom","display","image","premiere","export","playback","timeline","network","wifi","ethernet","offline","connection","internet","ip"];
+/* ===================== END OF EDIT AREA ==================== */
+
+let lastAnswer = null;
+
+function detectEquipment(q, selected){
+  if (selected !== "auto") return selected;
+  const t = q.toLowerCase();
+  for (const [key, words] of Object.entries(EQUIPMENT_WORDS))
+    if (words.some(w => t.includes(w))) return key;
+  return "";
+}
+function matchCategory(q){
+  const t = " " + q.toLowerCase() + " ";
+  let best = null, bestScore = 0;
+  for (const [key, item] of Object.entries(KNOWLEDGE)){
+    let score = 0;
+    for (const kw of item.keywords) if (t.includes(kw)) score += kw.includes(" ") ? 2 : 1;
+    if (score > bestScore){ bestScore = score; best = key; }
+  }
+  return {category: best, score: bestScore};
+}
+function answer(){
+  const q = document.getElementById("q").value.trim();
+  const out = document.getElementById("out");
+  if (!q){ out.innerHTML = '<div class="card">Please describe the problem first.</div>'; return; }
+  const equip = detectEquipment(q, document.getElementById("equip").value);
+  const hasDomain = DOMAIN_WORDS.some(w => q.toLowerCase().includes(w));
+  const {category, score} = matchCategory(q);
+
+  // Guardrail: same lesson as the notebook — a weak/off-topic match gets NO guessed steps.
+  if (!hasDomain || !category || score === 0){
+    out.innerHTML = `<div class="card"><h2>I'm not confident which problem you mean</h2>
+      <p>Could you tell me: 1) which equipment it is, and 2) what exactly is happening?</p>
+      <p class="muted">Or contact an HCC TV engineer with what you have so far.</p></div>`;
+    lastAnswer = null; return;
+  }
+  const item = KNOWLEDGE[category];
+  const refs = (item.manualRefs && item.manualRefs[equip]) || [];
+  lastAnswer = {q, equip, category, item, refs, tried: []};
+
+  out.innerHTML = `<div class="card">
+    <h2>${item.problem}</h2>
+    <p class="muted">Equipment: ${EQUIPMENT_LABELS[equip] || "Not identified"} · Matched: ${category}</p>
+    <p class="muted">Work through one check at a time and tick it off:</p>
+    ${item.steps.map((s,i)=>`<label class="step"><input type="checkbox" data-step="${i}"><span>${i+1}. ${s}</span></label>`).join("")}
+    ${refs.map(r=>`<div class="ref"><strong>Manual reference — PDF page ${r.page}:</strong> ${r.note}</div>`).join("")}
+    ${equip && !refs.length ? '<p class="muted">No verified manual page is loaded for this equipment + problem yet, so these are the general HCCTV steps only.</p>' : ''}
+    <button class="secondary" id="esc">Still not working — make my engineer summary</button>
+    <div id="escOut"></div>
+    <p class="muted">Note: These are general troubleshooting suggestions, not yet verified HCC TV procedures.</p>
+  </div>`;
+  document.getElementById("esc").onclick = escalation;
+}
+function escalation(){
+  if (!lastAnswer) return;
+  const checked = [...document.querySelectorAll("[data-step]:checked")].map(c => lastAnswer.item.steps[+c.dataset.step]);
+  const text =
+`ESCALATION SUMMARY — for HCCTV engineer
+Equipment: ${EQUIPMENT_LABELS[lastAnswer.equip] || "Not identified"}
+Problem: ${lastAnswer.item.problem}
+User's words: "${lastAnswer.q}"
+Steps already tried:
+${checked.length ? checked.map((s,i)=>`  ${i+1}. ${s}`).join("\n") : "  (none ticked off yet)"}
+Manual references checked: ${lastAnswer.refs.length ? lastAnswer.refs.map(r=>"PDF p. "+r.page).join(", ") : "none loaded for this equipment"}
+Result: Still not working`;
+  document.getElementById("escOut").innerHTML =
+    `<pre id="escText">${text}</pre><button class="secondary" id="copyBtn">Copy summary</button>`;
+  document.getElementById("copyBtn").onclick = async () => {
+    try { await navigator.clipboard.writeText(text); alert("Copied — paste it to the engineer."); }
+    catch(e){ alert("Copy didn't work on this phone — long-press the summary text to copy it."); }
+  };
+}
+document.getElementById("ask").onclick = answer;
+document.querySelectorAll("[data-ex]").forEach(b => b.onclick = () => {
+  document.getElementById("q").value = b.dataset.ex;
+  document.getElementById("equip").value = "auto"; answer();
+});
+</script>
+</body>
+</html>
