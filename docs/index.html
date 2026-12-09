@@ -10,16 +10,26 @@
 <title>HCCTV Troubleshooting Assistant</title>
 <style>
   *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f4f6f8;color:#14202b}
-  header{background:linear-gradient(135deg,#0f3d7e,#1956c0);color:#fff;padding:16px;border-bottom:6px solid #eddb0a} header h1{font-size:20px;margin:0 0 4px} header p{margin:0;font-size:13px;opacity:.9}
+  header{background:linear-gradient(135deg,#0f3d7e,#1956c0);color:#fff;padding:16px;border-bottom:6px solid #eddb0a}
+  header h1{font-size:20px;margin:0 0 4px} header p{margin:0;font-size:13px;opacity:.9}
+  .langrow{display:flex;justify-content:flex-end;margin:-6px 0 8px}
+  #langBtn{width:auto;font-size:14px;padding:8px 14px;margin:0;background:#fff;color:#0f3d7e;border:2px solid #eddb0a}
   main{max-width:640px;margin:0 auto;padding:14px}
   label{font-weight:600;font-size:14px;display:block;margin:14px 0 6px}
   textarea,select{width:100%;font-size:16px;padding:12px;border:1px solid #b9c4cd;border-radius:10px;background:#fff}
-  button{width:100%;font-size:17px;font-weight:700;padding:14px;border:0;border-radius:10px;background:#eddb0a;color:#0f2a52;margin-top:14px}
-  button.secondary{background:#e8edf1;color:#0f3d7e}
-  .card{background:#fff;border:1px solid #dde3e8;border-radius:12px;padding:14px;margin-top:14px}
-  .card h2{font-size:17px;margin:0 0 8px;color:#0f3d7e} .muted{color:#5a6a76;font-size:13px}
-  .step{display:flex;gap:10px;padding:10px 0;border-top:1px solid #eef1f3} .step input{width:22px;height:22px;flex:none}
-  .ref{font-size:13px;background:#fdf6d8;border-left:4px solid #eddb0a;border-radius:8px;padding:9px;margin-top:8px}
+  button{width:100%;font-size:18px;font-weight:700;padding:16px;border:0;border-radius:12px;background:#eddb0a;color:#0f2a52;margin-top:14px}
+  button.secondary{background:#0f3d7e;color:#fff}
+  button.ghost{background:#e8edf1;color:#0f3d7e}
+  .card{background:#fff;border:1px solid #dde3e8;border-radius:12px;padding:16px;margin-top:14px}
+  .card h2{font-size:19px;margin:0 0 8px;color:#0f3d7e} .muted{color:#5a6a76;font-size:14px}
+  .ref{font-size:13px;background:#fdf6d8;border-left:4px solid #eddb0a;border-radius:8px;padding:9px;margin-top:10px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .pick{background:#fff;border:2px solid #cdd8e2;border-radius:12px;padding:14px 10px;text-align:center;font-size:16px;font-weight:700;color:#0f3d7e;width:100%;margin:0}
+  .pick svg{display:block;margin:0 auto 8px}
+  .pick small{display:block;font-size:13px;font-weight:400;color:#5a6a76;margin-top:4px}
+  .symptom{width:100%;text-align:left;font-size:17px;background:#fff;border:2px solid #cdd8e2;color:#0f3d7e;border-radius:12px;padding:14px;margin-top:10px}
+  .bigstep{font-size:22px;line-height:1.4;font-weight:600;margin:12px 0}
+  .progress{font-size:14px;font-weight:700;color:#0f3d7e}
   .examples button{width:auto;font-size:13px;font-weight:600;padding:8px 10px;margin:4px 4px 0 0;background:#fdf6d8;color:#0f3d7e;border:1px solid #eddb0a}
   pre{white-space:pre-wrap;font-size:13px;background:#f7f9fa;padding:10px;border-radius:8px}
 </style>
@@ -27,48 +37,39 @@
 <body>
 <header>
   <h1>HCCTV Troubleshooting Assistant</h1>
-  <p>Ask here first — before escalating to an engineer. Works offline once loaded.</p>
+  <p id="subtitle">Ask here first — before escalating to an engineer. Works offline once loaded.</p>
 </header>
 <main>
-  <label for="q">What is not working?</label>
-  <textarea id="q" rows="2" placeholder="Example: My Sony camera won't focus"></textarea>
-
-  <label for="equip">Equipment</label>
-  <select id="equip">
-    <option value="auto">Auto-detect from my question</option>
-    <option value="sony_a7iii">Sony Alpha 7 III (ILCE-7M3)</option>
-    <option value="panasonic_ue150">Panasonic AW-UE150AKP PTZ</option>
-    <option value="microphone">Microphone</option>
-    <option value="monitor">Video Monitor</option>
-  </select>
-
-  <button id="ask">Get troubleshooting steps</button>
-
-  <div class="examples">
-    <p class="muted" style="margin:12px 0 2px">Try an example:</p>
-    <button data-ex="My microphone has no sound">Mic has no sound</button>
-    <button data-ex="My Sony camera is blurry and won't focus">Sony is blurry</button>
-    <button data-ex="The Panasonic PTZ won't respond to the remote control">PTZ remote not working</button>
-    <button data-ex="My camera will not record">Camera won't record</button>
-    <button data-ex="Premiere Pro playback is lagging">Premiere is lagging</button>
-    <button data-ex="The PTZ camera is offline, no network connection">Camera is offline</button>
-  </div>
-
+  <div class="langrow"><button id="langBtn" type="button">Español</button></div>
   <div id="out"></div>
+
+  <div class="card" id="typeCard">
+    <label for="q" id="typeLabel">Or describe it in your own words</label>
+    <textarea id="q" rows="2" placeholder="Example: My Sony camera won't focus"></textarea>
+    <button id="ask" type="button">Get troubleshooting steps</button>
+    <div class="examples">
+      <p class="muted" style="margin:12px 0 2px" id="examplesLabel">Try an example:</p>
+      <button data-ex="My microphone has no sound">Mic has no sound</button>
+      <button data-ex="My Sony camera is blurry and won't focus">Sony is blurry</button>
+      <button data-ex="The Panasonic PTZ won't respond to the remote control">PTZ remote not working</button>
+      <button data-ex="My camera will not record">Camera won't record</button>
+      <button data-ex="Premiere Pro playback is lagging">Premiere is lagging</button>
+      <button data-ex="The PTZ camera is offline, no network connection">Camera is offline</button>
+    </div>
+  </div>
 </main>
 
 <script>
 /* ============================================================
    EDIT HERE — HCCTV KNOWLEDGE BASE
-   This is the part YOU maintain, Annette. To add a problem:
-   copy a block, change the keywords and steps. Nothing else
-   in the file needs to change.
-   Manual references: only add a page you have actually seen
-   in the manufacturer manual. Never guess a page number.
+   To add a problem: copy a block, change the keywords, steps
+   and steps_es. Manual references: only add a page you have
+   actually seen in the manufacturer manual. Never guess a page.
    ============================================================ */
 const KNOWLEDGE = {
   audio: {
     problem: "No audio from microphone",
+    problem_es: "No hay audio del micrófono",
     keywords: ["audio","sound","mic","microphone","hear","volume","levels"],
     steps: [
       "Check whether the microphone is muted.",
@@ -76,12 +77,19 @@ const KNOWLEDGE = {
       "Check the audio cable connection.",
       "Look at the audio level meters."
     ],
+    steps_es: [
+      "Revisa si el micrófono está silenciado.",
+      "Confirma que esté seleccionada la entrada de audio correcta.",
+      "Revisa la conexión del cable de audio.",
+      "Mira los medidores de nivel de audio."
+    ],
     manualRefs: {
-      sony_a7iii: [{page: 242, note: "Audio Rec Level — you can adjust the audio recording level while checking the level meter."}]
+      sony_a7iii: [{page: 242, note: "Audio Rec Level — you can adjust the audio recording level while checking the level meter.", note_es: "Nivel de grabación de audio — puedes ajustar el nivel mientras miras el medidor."}]
     }
   },
   video: {
     problem: "No video on camera monitor",
+    problem_es: "No hay video en el monitor de la cámara",
     keywords: ["video","picture","monitor","screen","hdmi","sdi","signal","black","image","display"],
     steps: [
       "Confirm the camera and monitor are powered on.",
@@ -89,10 +97,17 @@ const KNOWLEDGE = {
       "Verify the correct monitor input.",
       "Ask a technician to inspect the video signal."
     ],
+    steps_es: [
+      "Confirma que la cámara y el monitor estén encendidos.",
+      "Revisa el cable HDMI o SDI.",
+      "Verifica que esté seleccionada la entrada correcta del monitor.",
+      "Pide a un técnico que revise la señal de video."
+    ],
     manualRefs: {}
   },
   focus: {
     problem: "Camera footage is blurry",
+    problem_es: "La imagen de la cámara se ve borrosa",
     keywords: ["focus","blurry","blur","sharp","autofocus","out of focus"],
     steps: [
       "Check whether autofocus is enabled.",
@@ -100,10 +115,17 @@ const KNOWLEDGE = {
       "Confirm the subject is within focusing range.",
       "Check focus settings with the camera operator."
     ],
+    steps_es: [
+      "Revisa si el enfoque automático está activado.",
+      "Revisa el lente por si tiene manchas.",
+      "Confirma que el sujeto esté dentro del rango de enfoque.",
+      "Revisa los ajustes de enfoque con el operador de la cámara."
+    ],
     manualRefs: {}
   },
   recording: {
     problem: "Camera will not record",
+    problem_es: "La cámara no graba",
     keywords: ["record","recording","memory card","storage","card is full","stopped recording"],
     steps: [
       "Check whether recording media is installed.",
@@ -111,12 +133,19 @@ const KNOWLEDGE = {
       "Look for camera error messages.",
       "Confirm recording settings."
     ],
+    steps_es: [
+      "Revisa si hay una tarjeta de memoria instalada.",
+      "Verifica que haya espacio de almacenamiento disponible.",
+      "Busca mensajes de error en la cámara.",
+      "Confirma los ajustes de grabación."
+    ],
     manualRefs: {
-      sony_a7iii: [{page: 657, note: "Notes on continuous movie recording — recordable time varies with settings and power use."}]
+      sony_a7iii: [{page: 657, note: "Notes on continuous movie recording — recordable time varies with settings and power use.", note_es: "Notas sobre la grabación continua de video — el tiempo disponible varía según los ajustes y la batería."}]
     }
   },
   ptz_remote: {
     problem: "Panasonic PTZ not responding to remote / pan-tilt",
+    problem_es: "La cámara PTZ de Panasonic no responde al control remoto / no gira",
     keywords: ["remote","ptz","pan","tilt","zoom","wireless control","controller"],
     steps: [
       "Point the wireless remote directly at the camera unit and try again.",
@@ -124,16 +153,23 @@ const KNOWLEDGE = {
       "Check the remote control ID (CAM1 to CAM4) matches the camera.",
       "If pan/tilt still will not move, check whether CSP (Cyclic Synchronous Position) control is On — normal pan/tilt/zoom/focus control does not work in that mode."
     ],
+    steps_es: [
+      "Apunta el control remoto directamente a la cámara e inténtalo de nuevo.",
+      "Revisa que el Control inalámbrico esté en Activado en el menú de la cámara.",
+      "Revisa que el ID del control remoto (CAM1 a CAM4) coincida con la cámara.",
+      "Si aún no gira, revisa si el control CSP (posición cíclica) está activado — en ese modo no funciona el control normal de giro, inclinación, zoom ni enfoque."
+    ],
     manualRefs: {
       panasonic_ue150: [
-        {page: 14, note: "Wireless remote control (AW-RM50AG) — points to check before using the remote, and point it at the unit."},
-        {page: 65, note: "Wireless Control [Enable, Disable] and remote control ID CAM1 to CAM4."},
-        {page: 148, note: "CSP Control — when On, normal Pan/Tilt/Zoom/Focus control is not possible."}
+        {page: 14, note: "Wireless remote control (AW-RM50AG) — points to check before using the remote, and point it at the unit.", note_es: "Control remoto inalámbrico (AW-RM50AG) — puntos a revisar antes de usarlo, y apúntalo a la cámara."},
+        {page: 65, note: "Wireless Control [Enable, Disable] and remote control ID CAM1 to CAM4.", note_es: "Control inalámbrico [Activado, Desactivado] y el ID del control remoto CAM1 a CAM4."},
+        {page: 148, note: "CSP Control — when On, normal Pan/Tilt/Zoom/Focus control is not possible.", note_es: "Control CSP — cuando está activado, no es posible el control normal de giro, inclinación, zoom ni enfoque."}
       ]
     }
   },
   premiere: {
     problem: "Adobe Premiere Pro playback or export problem",
+    problem_es: "Problema de reproducción o exportación en Adobe Premiere Pro",
     keywords: ["premiere", "playback", "export", "timeline", "lagging", "lag", "render", "crash"],
     steps: [
       "Save your project first, then check playback resolution is set to 1/2 or 1/4 for smooth preview.",
@@ -141,10 +177,17 @@ const KNOWLEDGE = {
       "Check the media files are still in the same folder they were imported from (no missing-media warning).",
       "If export fails, try exporting a short test section first to see if the problem is the whole project or one clip."
     ],
+    steps_es: [
+      "Primero guarda tu proyecto, luego revisa que la resolución de reproducción esté en 1/2 o 1/4 para una vista previa fluida.",
+      "Cierra otros programas que estén usando la memoria de la computadora.",
+      "Revisa que los archivos estén en la misma carpeta de donde se importaron (sin aviso de archivos faltantes).",
+      "Si la exportación falla, prueba exportar una sección corta primero para ver si el problema es todo el proyecto o un solo clip."
+    ],
     manualRefs: {}
   },
   network: {
     problem: "Network or connection problem",
+    problem_es: "Problema de red o conexión",
     keywords: ["network", "wifi", "ethernet", "offline", "connection", "internet", "ip", "no connection", "not connected"],
     steps: [
       "Check the network cable is firmly plugged in at both ends, or that Wi-Fi is on and connected to the right network.",
@@ -152,8 +195,31 @@ const KNOWLEDGE = {
       "Check the camera and the control computer are on the same network — if you are not sure, ask an engineer rather than changing IP settings.",
       "Try the connection once more, then escalate with the equipment name and what you already checked."
     ],
+    steps_es: [
+      "Revisa que el cable de red esté bien conectado en ambos extremos, o que el Wi-Fi esté activado y conectado a la red correcta.",
+      "Revisa que el switch o el router tenga corriente y las luces encendidas.",
+      "Revisa que la cámara y la computadora de control estén en la misma red — si no estás seguro, pregunta a un ingeniero en lugar de cambiar los ajustes de IP.",
+      "Intenta la conexión una vez más, luego pide ayuda con el nombre del equipo y lo que ya revisaste."
+    ],
     manualRefs: {}
   }
+};
+
+/* Which problems each piece of equipment can have (for the picture picker) */
+const EQUIPMENT_PROBLEMS = {
+  sony_a7iii: ["focus", "recording", "audio", "video"],
+  panasonic_ue150: ["ptz_remote", "video", "network"],
+  microphone: ["audio"],
+  monitor: ["video"],
+  other: ["premiere", "network"]
+};
+
+const EQUIPMENT = {
+  sony_a7iii: {label: "Sony Alpha 7 III", label_es: "Sony Alpha 7 III", sub: "ILCE-7M3 · Camera", sub_es: "ILCE-7M3 · Cámara", icon: "camera"},
+  panasonic_ue150: {label: "Panasonic AW-UE150", label_es: "Panasonic AW-UE150", sub: "PTZ camera", sub_es: "Cámara PTZ", icon: "ptz"},
+  microphone: {label: "Microphone", label_es: "Micrófono", sub: "Audio", sub_es: "Audio", icon: "mic"},
+  monitor: {label: "Video Monitor", label_es: "Monitor de video", sub: "Display", sub_es: "Pantalla", icon: "monitor"},
+  other: {label: "Premiere / Network", label_es: "Premiere / Red", sub: "Editing & connection", sub_es: "Edición y conexión", icon: "network"}
 };
 
 const EQUIPMENT_WORDS = {
@@ -162,87 +228,240 @@ const EQUIPMENT_WORDS = {
   microphone: ["microphone","mic"],
   monitor: ["monitor","screen","display"]
 };
-const EQUIPMENT_LABELS = {sony_a7iii:"Sony Alpha 7 III (ILCE-7M3)", panasonic_ue150:"Panasonic AW-UE150AKP", microphone:"Microphone", monitor:"Video Monitor", "":"Not identified"};
 const DOMAIN_WORDS = ["audio","sound","mic","microphone","video","monitor","screen","hdmi","sdi","focus","blurry","record","recording","camera","remote","panasonic","sony","ptz","card","storage","signal","picture","pan","tilt","zoom","display","image","premiere","export","playback","timeline","network","wifi","ethernet","offline","connection","internet","ip"];
 /* ===================== END OF EDIT AREA ==================== */
 
-let lastAnswer = null;
+const I18N = {
+  en: {
+    subtitle: "Ask here first — before escalating to an engineer. Works offline once loaded.",
+    pickEquip: "Step 1 — What equipment is it?",
+    pickProblem: "Step 2 — What is happening?",
+    typeLabel: "Or describe it in your own words",
+    ask: "Get troubleshooting steps",
+    examples: "Try an example:",
+    didItWork: "Did that fix it?",
+    yes: "Yes, it worked",
+    no: "No, next step",
+    stepOf: "Step",
+    of: "of",
+    fixed: "Fixed! Nice work.",
+    fixedNote: "That check was the fix. If it happens again, you know where to look.",
+    startOver: "Start over",
+    stillNot: "Still not working — make my engineer summary",
+    copy: "Copy summary",
+    copied: "Copied — paste it to the engineer.",
+    copyFail: "Copy didn't work on this phone — long-press the summary text to copy it.",
+    sendTo: "Send it to: Chris Bourne — Chris.bourne@hccs.edu",
+    sendGeneric: "Send the copied summary to your HCCTV technical contact.",
+    notSure: "I'm not confident which problem you mean",
+    notSureBody: "Could you tell me: 1) which equipment it is, and 2) what exactly is happening?",
+    notSureAlt: "Or contact an HCC TV engineer with what you have so far.",
+    describeFirst: "Please describe the problem first.",
+    disclaimer: "Note: These are general troubleshooting suggestions, not yet verified HCC TV procedures.",
+    noManual: "No verified manual page is loaded for this equipment + problem yet, so these are the general HCCTV steps only.",
+    manualRef: "Manual reference — PDF page",
+    back: "← Back",
+    escTitle: "Escalation summary — for HCCTV engineer",
+    tried: "Steps already tried:",
+    noneTicked: "(none yet)",
+    refsChecked: "Manual references checked:",
+    noneLoaded: "none loaded for this equipment",
+    result: "Result: Still not working",
+    escalateTo: "Escalate to: Chris Bourne — Chris.bourne@hccs.edu",
+    equipment: "Equipment",
+    yourWords: "Your words:"
+  },
+  es: {
+    subtitle: "Pregunta aquí primero — antes de pedir ayuda a un ingeniero. Funciona sin internet una vez cargada.",
+    pickEquip: "Paso 1 — ¿Qué equipo es?",
+    pickProblem: "Paso 2 — ¿Qué está pasando?",
+    typeLabel: "O descríbelo con tus propias palabras",
+    ask: "Ver pasos para resolverlo",
+    examples: "Prueba un ejemplo:",
+    didItWork: "¿Eso lo arregló?",
+    yes: "Sí, funcionó",
+    no: "No, siguiente paso",
+    stepOf: "Paso",
+    of: "de",
+    fixed: "¡Arreglado! Buen trabajo.",
+    fixedNote: "Ese paso fue la solución. Si vuelve a pasar, ya sabes dónde buscar.",
+    startOver: "Empezar de nuevo",
+    stillNot: "Sigue sin funcionar — crear mi resumen para el ingeniero",
+    copy: "Copiar resumen",
+    copied: "Copiado — pégalo para el ingeniero.",
+    copyFail: "No se pudo copiar en este teléfono — mantén presionado el texto del resumen para copiarlo.",
+    sendTo: "Envíalo a: Chris Bourne — Chris.bourne@hccs.edu",
+    sendGeneric: "Envía el resumen copiado a tu contacto técnico de HCCTV.",
+    notSure: "No estoy seguro de cuál es el problema",
+    notSureBody: "¿Me puedes decir: 1) qué equipo es, y 2) qué está pasando exactamente?",
+    notSureAlt: "O contacta a un ingeniero de HCCTV con lo que tienes hasta ahora.",
+    describeFirst: "Primero describe el problema.",
+    disclaimer: "Nota: Estas son sugerencias generales, aún no son procedimientos verificados de HCCTV.",
+    noManual: "Aún no hay una página verificada del manual para este equipo y problema, así que estos son solo los pasos generales de HCCTV.",
+    manualRef: "Referencia del manual — página PDF",
+    back: "← Atrás",
+    escTitle: "Resumen para escalar — para el ingeniero de HCCTV",
+    tried: "Pasos ya intentados:",
+    noneTicked: "(ninguno todavía)",
+    refsChecked: "Referencias del manual revisadas:",
+    noneLoaded: "ninguna cargada para este equipo",
+    result: "Resultado: Sigue sin funcionar",
+    escalateTo: "Escalar a: Chris Bourne — Chris.bourne@hccs.edu",
+    equipment: "Equipo",
+    yourWords: "Tus palabras:"
+  }
+};
+
+let lang = "en";
+const t = (k) => I18N[lang][k];
+const problemText = (item) => lang === "es" ? item.problem_es : item.problem;
+const stepsText = (item) => lang === "es" ? item.steps_es : item.steps;
+const equipLabel = (key) => lang === "es" ? EQUIPMENT[key].label_es : EQUIPMENT[key].label;
+const equipSub = (key) => lang === "es" ? EQUIPMENT[key].sub_es : EQUIPMENT[key].sub;
+const noteText = (r) => lang === "es" ? (r.note_es || r.note) : r.note;
+
+let state = {equip: null, category: null, step: 0, tried: [], q: ""};
+
+const ICONS = {
+  camera: '<svg width="52" height="40" viewBox="0 0 52 40" aria-hidden="true"><rect x="2" y="10" width="48" height="26" rx="4" fill="#1956c0"/><circle cx="26" cy="23" r="9" fill="#eddb0a"/><circle cx="26" cy="23" r="4" fill="#0f3d7e"/><rect x="18" y="5" width="16" height="6" rx="2" fill="#0f3d7e"/></svg>',
+  ptz: '<svg width="52" height="40" viewBox="0 0 52 40" aria-hidden="true"><rect x="14" y="30" width="24" height="6" rx="2" fill="#0f3d7e"/><rect x="20" y="24" width="12" height="7" fill="#1956c0"/><path d="M12 24a14 14 0 0 1 28 0z" fill="#1956c0"/><circle cx="26" cy="18" r="4" fill="#eddb0a"/></svg>',
+  mic: '<svg width="52" height="40" viewBox="0 0 52 40" aria-hidden="true"><rect x="19" y="2" width="14" height="22" rx="7" fill="#1956c0"/><line x1="21" y1="8" x2="31" y2="8" stroke="#fff" stroke-width="1.5"/><line x1="21" y1="13" x2="31" y2="13" stroke="#fff" stroke-width="1.5"/><line x1="21" y1="18" x2="31" y2="18" stroke="#fff" stroke-width="1.5"/><path d="M14 26a12 12 0 0 0 24 0" fill="none" stroke="#0f3d7e" stroke-width="3"/><line x1="26" y1="36" x2="26" y2="40" stroke="#0f3d7e" stroke-width="3"/></svg>',
+  monitor: '<svg width="52" height="40" viewBox="0 0 52 40" aria-hidden="true"><rect x="4" y="4" width="44" height="26" rx="3" fill="#1956c0"/><rect x="8" y="8" width="36" height="18" fill="#fff"/><rect x="22" y="31" width="8" height="5" fill="#0f3d7e"/><rect x="14" y="36" width="24" height="3" rx="1" fill="#0f3d7e"/></svg>',
+  network: '<svg width="52" height="40" viewBox="0 0 52 40" aria-hidden="true"><path d="M8 18a24 24 0 0 1 36 0" fill="none" stroke="#1956c0" stroke-width="4" stroke-linecap="round"/><path d="M15 25a14 14 0 0 1 22 0" fill="none" stroke="#1956c0" stroke-width="4" stroke-linecap="round"/><circle cx="26" cy="32" r="4" fill="#eddb0a"/></svg>'
+};
+
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+function renderEquip(){
+  state = {equip: null, category: null, step: 0, tried: [], q: ""};
+  document.getElementById("out").innerHTML = `<div class="card"><h2>${t("pickEquip")}</h2>
+    <div class="grid">${Object.keys(EQUIPMENT).map(k =>
+      `<button class="pick" data-equip="${k}">${ICONS[EQUIPMENT[k].icon]}${esc(equipLabel(k))}<small>${esc(equipSub(k))}</small></button>`).join("")}
+    </div></div>`;
+  document.querySelectorAll("[data-equip]").forEach(b => b.onclick = () => renderSymptoms(b.dataset.equip));
+}
+function renderSymptoms(equip){
+  state.equip = equip; state.category = null; state.step = 0; state.tried = [];
+  const cats = EQUIPMENT_PROBLEMS[equip];
+  document.getElementById("out").innerHTML = `<div class="card"><h2>${t("pickProblem")}</h2>
+    <p class="muted">${t("equipment")}: ${esc(equipLabel(equip))}</p>
+    ${cats.map(c => `<button class="symptom" data-cat="${c}">${esc(problemText(KNOWLEDGE[c]))}</button>`).join("")}
+    <button class="ghost" id="backBtn">${t("back")}</button></div>`;
+  document.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => startGuided(b.dataset.cat, ""));
+  document.getElementById("backBtn").onclick = renderEquip;
+}
+function startGuided(category, q){
+  state.category = category; state.step = 0; state.tried = []; state.q = q || "";
+  renderStep();
+}
+function renderStep(){
+  const item = KNOWLEDGE[state.category];
+  const steps = stepsText(item);
+  const i = state.step;
+  const refs = (item.manualRefs && item.manualRefs[state.equip]) || [];
+  document.getElementById("out").innerHTML = `<div class="card">
+    <p class="progress">${t("stepOf")} ${i+1} ${t("of")} ${steps.length}</p>
+    <h2>${esc(problemText(item))}</h2>
+    <p class="bigstep">${i+1}. ${esc(steps[i])}</p>
+    ${i === 0 && refs.length ? refs.map(r => `<div class="ref"><strong>${t("manualRef")} ${r.page}:</strong> ${esc(noteText(r))}</div>`).join("") : ""}
+    ${i === 0 && state.equip && !refs.length ? `<p class="muted">${t("noManual")}</p>` : ""}
+    <p style="font-size:19px;font-weight:700;margin:18px 0 4px">${t("didItWork")}</p>
+    <button id="yesBtn">${t("yes")}</button>
+    <button class="secondary" id="noBtn">${t("no")}</button>
+    <button class="ghost" id="escBtn">${t("stillNot")}</button>
+    <div id="escOut"></div>
+    <p class="muted">${t("disclaimer")}</p>
+  </div>`;
+  document.getElementById("yesBtn").onclick = renderFixed;
+  document.getElementById("noBtn").onclick = () => {
+    state.tried.push(steps[i]);
+    if (state.step + 1 < steps.length){ state.step++; renderStep(); }
+    else { renderEscalation(); }
+  };
+  document.getElementById("escBtn").onclick = () => { state.tried.push(steps[i]); renderEscalation(); };
+}
+function renderFixed(){
+  document.getElementById("out").innerHTML = `<div class="card"><h2>${t("fixed")}</h2>
+    <p>${t("fixedNote")}</p>
+    <button class="secondary" id="againBtn">${t("startOver")}</button></div>`;
+  document.getElementById("againBtn").onclick = renderEquip;
+}
+function renderEscalation(){
+  const item = KNOWLEDGE[state.category];
+  const steps = stepsText(item);
+  const refs = (item.manualRefs && item.manualRefs[state.equip]) || [];
+  const equipName = state.equip ? equipLabel(state.equip) : (lang === "es" ? "No identificado" : "Not identified");
+  const text =
+`${t("escTitle")}
+${t("equipment")}: ${equipName}
+${problemText(item)}
+${t("yourWords")} "${state.q || problemText(item)}"
+${t("tried")}
+${state.tried.length ? state.tried.map((s, i) => `  ${i + 1}. ${s}`).join("\n") : "  " + t("noneTicked")}
+${t("refsChecked")} ${refs.length ? refs.map(r => "PDF p. " + r.page).join(", ") : t("noneLoaded")}
+${t("result")}
+${t("escalateTo")}`;
+  document.getElementById("out").innerHTML = `<div class="card"><h2>${t("stillNot")}</h2>
+    <pre id="escText">${esc(text)}</pre>
+    <button id="copyBtn">${t("copy")}</button>
+    <p class="muted">${t("sendTo")}</p>
+    <button class="ghost" id="againBtn2">${t("startOver")}</button></div>`;
+  document.getElementById("copyBtn").onclick = async () => {
+    try { await navigator.clipboard.writeText(text); alert(t("copied")); }
+    catch(e){ alert(t("copyFail")); }
+  };
+  document.getElementById("againBtn2").onclick = renderEquip;
+}
 
 function detectEquipment(q, selected){
-  if (selected !== "auto") return selected;
-  const t = q.toLowerCase();
+  if (selected && selected !== "auto") return selected;
+  const txt = q.toLowerCase();
   for (const [key, words] of Object.entries(EQUIPMENT_WORDS))
-    if (words.some(w => t.includes(w))) return key;
+    if (words.some(w => txt.includes(w))) return key;
   return "";
 }
 function matchCategory(q){
-  const t = " " + q.toLowerCase() + " ";
+  const txt = " " + q.toLowerCase() + " ";
   let best = null, bestScore = 0;
   for (const [key, item] of Object.entries(KNOWLEDGE)){
     let score = 0;
-    for (const kw of item.keywords) if (t.includes(kw)) score += kw.includes(" ") ? 2 : 1;
+    for (const kw of item.keywords) if (txt.includes(kw)) score += kw.includes(" ") ? 2 : 1;
     if (score > bestScore){ bestScore = score; best = key; }
   }
   return {category: best, score: bestScore};
 }
 function answer(){
   const q = document.getElementById("q").value.trim();
-  const out = document.getElementById("out");
-  if (!q){ out.innerHTML = '<div class="card">Please describe the problem first.</div>'; return; }
-  const equip = detectEquipment(q, document.getElementById("equip").value);
+  if (!q){
+    document.getElementById("out").innerHTML = `<div class="card">${t("describeFirst")}</div>`;
+    return;
+  }
+  const equip = detectEquipment(q, "auto");
   const hasDomain = DOMAIN_WORDS.some(w => q.toLowerCase().includes(w));
   const {category, score} = matchCategory(q);
-
-  // Guardrail: same lesson as the notebook — a weak/off-topic match gets NO guessed steps.
   if (!hasDomain || !category || score === 0){
-    out.innerHTML = `<div class="card"><h2>I'm not confident which problem you mean</h2>
-      <p>Could you tell me: 1) which equipment it is, and 2) what exactly is happening?</p>
-      <p class="muted">Or contact an HCC TV engineer with what you have so far.</p></div>`;
-    lastAnswer = null; return;
+    document.getElementById("out").innerHTML = `<div class="card"><h2>${t("notSure")}</h2>
+      <p>${t("notSureBody")}</p><p class="muted">${t("notSureAlt")}</p></div>`;
+    return;
   }
-  const item = KNOWLEDGE[category];
-  const refs = (item.manualRefs && item.manualRefs[equip]) || [];
-  lastAnswer = {q, equip, category, item, refs, tried: []};
-
-  out.innerHTML = `<div class="card">
-    <h2>${item.problem}</h2>
-    <p class="muted">Equipment: ${EQUIPMENT_LABELS[equip] || "Not identified"} · Matched: ${category}</p>
-    <p class="muted">Work through one check at a time and tick it off:</p>
-    ${item.steps.map((s,i)=>`<label class="step"><input type="checkbox" data-step="${i}"><span>${i+1}. ${s}</span></label>`).join("")}
-    ${refs.map(r=>`<div class="ref"><strong>Manual reference — PDF page ${r.page}:</strong> ${r.note}</div>`).join("")}
-    ${equip && !refs.length ? '<p class="muted">No verified manual page is loaded for this equipment + problem yet, so these are the general HCCTV steps only.</p>' : ''}
-    <button class="secondary" id="esc">Still not working — make my engineer summary</button>
-    <div id="escOut"></div>
-    <p class="muted">Note: These are general troubleshooting suggestions, not yet verified HCC TV procedures.</p>
-  </div>`;
-  document.getElementById("esc").onclick = escalation;
+  state.equip = equip;
+  startGuided(category, q);
 }
-function escalation(){
-  if (!lastAnswer) return;
-  const checked = [...document.querySelectorAll("[data-step]:checked")].map(c => lastAnswer.item.steps[+c.dataset.step]);
-  const text =
-`ESCALATION SUMMARY — for HCCTV engineer
-Equipment: ${EQUIPMENT_LABELS[lastAnswer.equip] || "Not identified"}
-Problem: ${lastAnswer.item.problem}
-User's words: "${lastAnswer.q}"
-Steps already tried:
-${checked.length ? checked.map((s,i)=>`  ${i+1}. ${s}`).join("\n") : "  (none ticked off yet)"}
-Manual references checked: ${lastAnswer.refs.length ? lastAnswer.refs.map(r=>"PDF p. "+r.page).join(", ") : "none loaded for this equipment"}
-Result: Still not working
-Escalate to: Chris Bourne — Chris.bourne@hccs.edu`;
-  document.getElementById("escOut").innerHTML =
-    `<pre id="escText">${text}</pre><button class="secondary" id="copyBtn">Copy summary</button>
-    <p class="muted">Send it to: <a href="mailto:Chris.bourne@hccs.edu">Chris Bourne — Chris.bourne@hccs.edu</a></p>`;
-  document.getElementById("copyBtn").onclick = async () => {
-    try { await navigator.clipboard.writeText(text); alert("Copied — paste it to the engineer."); }
-    catch(e){ alert("Copy didn't work on this phone — long-press the summary text to copy it."); }
-  };
+function applyLang(){
+  document.getElementById("subtitle").textContent = t("subtitle");
+  document.getElementById("typeLabel").textContent = t("typeLabel");
+  document.getElementById("ask").textContent = t("ask");
+  document.getElementById("examplesLabel").textContent = t("examples");
+  document.getElementById("langBtn").textContent = lang === "es" ? "English" : "Español";
+  document.documentElement.lang = lang;
+  renderEquip();
 }
+document.getElementById("langBtn").onclick = () => { lang = lang === "en" ? "es" : "en"; applyLang(); };
 document.getElementById("ask").onclick = answer;
 document.querySelectorAll("[data-ex]").forEach(b => b.onclick = () => {
-  document.getElementById("q").value = b.dataset.ex;
-  document.getElementById("equip").value = "auto"; answer();
+  document.getElementById("q").value = b.dataset.ex; answer();
 });
+renderEquip();
 </script>
 </body>
 </html>
