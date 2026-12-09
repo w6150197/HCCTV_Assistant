@@ -229,10 +229,10 @@ Steps already tried:
 ${checked.length ? checked.map((s,i)=>`  ${i+1}. ${s}`).join("\n") : "  (none ticked off yet)"}
 Manual references checked: ${lastAnswer.refs.length ? lastAnswer.refs.map(r=>"PDF p. "+r.page).join(", ") : "none loaded for this equipment"}
 Result: Still not working
-Escalate to: Chris Bourne — Chris.bourne@hccs.edu`;
+Escalate to: Chris Bourne (HCCTV technical staff)`;
   document.getElementById("escOut").innerHTML =
     `<pre id="escText">${text}</pre><button class="secondary" id="copyBtn">Copy summary</button>
-    <p class="muted">Send it to: <a href="mailto:Chris.bourne@hccs.edu">Chris Bourne — Chris.bourne@hccs.edu</a></p>`;
+    <p class="muted">Send the copied summary to your HCCTV technical contact.</p>`;
   document.getElementById("copyBtn").onclick = async () => {
     try { await navigator.clipboard.writeText(text); alert("Copied — paste it to the engineer."); }
     catch(e){ alert("Copy didn't work on this phone — long-press the summary text to copy it."); }
